@@ -1,0 +1,45 @@
+Revenue extraction and validation instructions
+================================================
+
+Current verified values supplied:
+D01 = 66200
+D02 = 50618
+D03 = 84655
+D04 = 34843
+D05 = 81440
+D06 = 88352
+
+Remaining values:
+D07 through D12 must be read from the currently open assignment chart.
+Do not infer, interpolate, or reuse values from an earlier chart because the points
+may have changed.
+
+To complete:
+1. Open the current assignment chart.
+2. Read the exact revenue for each remaining date code D07, D08, D09, D10, D11, D12.
+3. Record each as a whole-dollar integer (no currency symbol or commas).
+4. Add those six key-value pairs to the "values" object in report.json.
+5. Confirm that report.json contains exactly 12 date codes, D01 through D12.
+6. Commit report.json, README.md, and extract.txt together.
+
+Optional validation script (run with Python 3 from this directory):
+
+import json
+
+with open("report.json", encoding="utf-8") as f:
+    report = json.load(f)
+
+expected = {f"D{i:02d}" for i in range(1, 13)}
+actual = set(report["values"])
+missing = sorted(expected - actual)
+extra = sorted(actual - expected)
+
+assert report["assignment"] == "6fac3687f4513758f2ce5539"
+assert not extra, f"Unexpected date codes: {extra}"
+assert all(isinstance(v, int) and not isinstance(v, bool)
+           for v in report["values"].values()), "Values must be whole-dollar integers"
+
+if missing:
+    print("Still missing:", ", ".join(missing))
+else:
+    print("All 12 date codes are present and valid.")
